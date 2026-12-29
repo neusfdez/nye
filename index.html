@@ -93,14 +93,29 @@ dialog#finestra #f-art{display:none}
 dialog#finestra .full,dialog#finestra .dreta{flex:none;flex-direction:column;align-items:center;width:min(100%,900px);margin:auto}
 dialog#finestra h2{font-size:min(11.5vw,17vh);max-width:100%;overflow-wrap:anywhere}
 </style>
+<style>
+#compta{position:fixed;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:76px;height:76px;padding:0;border:0;border-radius:50%;background:#f3efd8;color:#f28494;font:800 2.2rem/1 Jost,sans-serif}
+#carta{width:min(80vw,340px);height:min(32vh,230px);min-height:170px;flex:none;margin-top:24px;padding:0;border:0;background:none;box-shadow:none;perspective:900px}
+#compta[hidden],#carta[hidden]{display:none}
+#carta>span{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+#carta.girada>span{transform:rotateY(180deg)}
+#carta b{position:absolute;inset:0;display:grid;place-items:center;padding:18px;border-radius:22px;border:5px solid #f3efd8;backface-visibility:hidden;-webkit-backface-visibility:hidden;font:800 1.45rem/1.2 Jost,sans-serif}
+#carta b:first-child{color:#f3efd8;font-size:5rem}
+#carta b:last-child{background:#f3efd8;color:#3b2233;transform:rotateY(180deg)}
+#carta.entra{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateX(70vw) rotate(10deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#carta>span{transition:none}#carta.entra{animation:none}}
+</style>
 <dialog id="finestra" aria-labelledby="f-titol">
 <button id="tanca" aria-label="Tornar al tauler"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <div id="f-num"></div>
+<button id="compta" hidden></button>
 <div class="full">
 <img id="f-art" alt="">
 <div class="dreta">
 <h2 id="f-titol"></h2>
 <div id="f-joc"><p id="f-text"></p><button id="f-wrapped" hidden>Jugar al Wrapped</button><div id="f-gran" aria-live="polite"></div><button id="f-boto"></button></div>
+<button id="carta" hidden><span aria-live="polite"><b>?</b><b></b></span></button>
 <div id="stop"><h3>JOC<br>STOP</h3><button id="dau" aria-label="Treu una lletra"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#f28494" stroke="#f3efd8" stroke-width="3" stroke-linejoin="round"><path d="M50 6L90 28L50 50L10 28Z"/><path d="M10 28L50 50V96L10 74Z"/><path d="M90 28L50 50V96L90 74Z"/></g><g fill="#f3efd8" font-family="Jost,Futura,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text transform="matrix(.87 .48 -.87 .48 50 28)" y="9">A</text><text transform="matrix(.87 .48 0 1 30 62)" y="9">B</text><text transform="matrix(.87 -.48 0 1 70 62)" y="9">C</text></g></svg><span aria-live="polite" hidden></span></button></div>
 </div>
 </div>
@@ -152,6 +167,35 @@ const reptes = {
 
 const finestra = document.getElementById("finestra");
 let ultima;
+const PROVES = ["Anomenar 10 cançons de reggaeton","Fer 5 flexions","Trobar a la galeria del mòvil algo de menjar","Dir 5 paraules que rimin amb x","Mantenir els 30 segons l’equilibri amb els ulls tancats i una cama aixecada","Anomena 8 esports que no facin servir pilota","Dir 10 marques de menjar ràpid","Dir 10 pel·lícules de Disney","Taral·lejar una cançó famosa amb la boca tancada fins que algú l’encerti"];
+let carta = 0, comptaId;
+function posaRellotge(){
+  clearInterval(comptaId); comptaId = 0;
+  const c = document.getElementById("compta"); c.textContent = "▶"; c.setAttribute("aria-label", "Comença els 30 segons");
+}
+function novaCarta(){
+  posaRellotge();
+  const c = document.getElementById("carta");
+  c.classList.remove("girada", "entra");
+  c.querySelector("b:last-child").textContent = PROVES[carta];
+  void c.offsetWidth; c.classList.add("entra");
+}
+document.getElementById("carta").onclick = e => {
+  const c = e.currentTarget;
+  if (!c.classList.contains("girada")) return c.classList.add("girada");
+  carta = (carta + 1) % PROVES.length; novaCarta();
+};
+document.getElementById("compta").onclick = e => {
+  if (comptaId) return;
+  const c = e.currentTarget, fi = Date.now() + 30000;
+  c.textContent = 30; c.removeAttribute("aria-label");
+  comptaId = setInterval(() => {
+    const q = Math.max(0, Math.ceil((fi - Date.now()) / 1000));
+    c.textContent = q;
+    if (!q){ clearInterval(comptaId); comptaId = 0; }
+  }, 200);
+};
+finestra.addEventListener("close", posaRellotge);
 document.getElementById("dau").onclick = e => {
   const b = e.currentTarget, t = b.querySelector("span"), L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   if (b.dataset.roda) return;
@@ -248,6 +292,8 @@ function obre(n){
   finestra.classList.toggle("stop", n === 5);
   $("dau").querySelector("svg").removeAttribute("hidden");
   $("dau").querySelector("span").hidden = true;
+  $("compta").hidden = $("carta").hidden = n !== 7;
+  if (n === 7){ carta = 0; novaCarta(); }
   finestra.showModal();
   finestra.scrollTop = 0;
   encaixa();
