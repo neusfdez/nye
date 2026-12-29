@@ -106,6 +106,17 @@ dialog#finestra h2{font-size:min(11.5vw,17vh);max-width:100%;overflow-wrap:anywh
 @keyframes entra{from{transform:translateX(70vw) rotate(10deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#carta>span{transition:none}#carta.entra{animation:none}}
 </style>
+<style>
+#ona{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,440px)}
+#ona[hidden]{display:none}
+#ona svg{width:100%;max-height:36vh}
+#ona input{width:100%;accent-color:#f3efd8;height:36px}
+#ona input:disabled{opacity:.35}
+#ona .ext{display:flex;justify-content:space-between;gap:16px;width:100%;font-weight:800;font-size:1.15rem;text-align:left}
+#ona .ext span:last-child{text-align:right}
+#ona-punts{font-weight:800;font-size:1.5rem;min-height:1.8rem}
+#ona-boto{font:800 1.2rem Jost,sans-serif;background:#f3efd8;color:#f28494;border:0;border-radius:40px;padding:14px 30px;box-shadow:none}
+</style>
 <dialog id="finestra" aria-labelledby="f-titol">
 <button id="tanca" aria-label="Tornar al tauler"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <div id="f-num"></div>
@@ -116,6 +127,7 @@ dialog#finestra h2{font-size:min(11.5vw,17vh);max-width:100%;overflow-wrap:anywh
 <h2 id="f-titol"></h2>
 <div id="f-joc"><p id="f-text"></p><button id="f-wrapped" hidden>Jugar al Wrapped</button><div id="f-gran" aria-live="polite"></div><button id="f-boto"></button></div>
 <button id="carta" hidden><span aria-live="polite"><b>?</b><b></b></span></button>
+<div id="ona" hidden><svg viewBox="0 0 200 108" aria-hidden="true"><path d="M5 100A95 95 0 0 1 195 100Z" fill="#f3efd8"/><g id="ona-zona"></g><line id="ona-agulla" x1="100" y1="100" x2="100" y2="12" stroke="#3b2233" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#3b2233"/></svg><div class="ext"><span></span><span></span></div><input type="range" min="0" max="180" value="90" aria-label="Posició de l’agulla"><div id="ona-punts" aria-live="polite"></div><button id="ona-boto"></button></div>
 <div id="stop"><h3>JOC<br>STOP</h3><button id="dau" aria-label="Treu una lletra"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#f28494" stroke="#f3efd8" stroke-width="3" stroke-linejoin="round"><path d="M50 6L90 28L50 50L10 28Z"/><path d="M10 28L50 50V96L10 74Z"/><path d="M90 28L50 50V96L90 74Z"/></g><g fill="#f3efd8" font-family="Jost,Futura,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text transform="matrix(.87 .48 -.87 .48 50 28)" y="9">A</text><text transform="matrix(.87 .48 0 1 30 62)" y="9">B</text><text transform="matrix(.87 -.48 0 1 70 62)" y="9">C</text></g></svg><span aria-live="polite" hidden></span></button></div>
 </div>
 </div>
@@ -167,6 +179,30 @@ const reptes = {
 
 const finestra = document.getElementById("finestra");
 let ultima;
+const ONES = [["Fred","Calent"],["Mala cita","Cita perfecta"],["Infravalorat","Sobrevalorat"],["Per a nens","Per a adults"],["Cutre","Elegant"],["Menjar horrible","Menjar boníssim"],["No fa gens de por","Fa molta por"],["Cançó per plorar","Cançó per perrejar"],["Red flag","Green flag"],["Inútil","Imprescindible"],["Profe fàcil","Profe dur"],["Pla avorrit","Planazo"]];
+let onaCarta = Math.random()*ONES.length|0, onaPas = 0, onaObj = 90;
+const onaEl = id => document.getElementById(id);
+function onaPinta(){
+  const punt = (a, r) => (100 - r*Math.cos(a*Math.PI/180)) + " " + (100 - r*Math.sin(a*Math.PI/180));
+  const tros = (w, c) => '<path d="M100 100L' + punt(onaObj-w, 95) + 'A95 95 0 0 1 ' + punt(onaObj+w, 95) + 'Z" fill="' + c + '"/>';
+  const veu = onaPas === 1 || onaPas === 3;
+  onaEl("ona-zona").innerHTML = veu ? tros(22,"#f7b7c0") + tros(13,"#e06a7e") + tros(5,"#b83d55") : "";
+  const agulla = onaEl("ona").querySelector("input"), a = +agulla.value;
+  agulla.disabled = onaPas !== 2;
+  const [x, y] = punt(a, 88).split(" ");
+  const l = onaEl("ona-agulla"); l.setAttribute("x2", x); l.setAttribute("y2", y); l.style.display = onaPas < 2 ? "none" : "";
+  const d = Math.abs(a - onaObj);
+  onaEl("ona-punts").textContent = onaPas === 3 ? (d <= 5 ? 4 : d <= 13 ? 3 : d <= 22 ? 2 : 0) + " punts" : ["Només mira qui dona la pista","Pensa la pista i amaga el punt","Equip: moveu l’agulla"][onaPas];
+  onaEl("ona-boto").textContent = ["Veure el punt","Amagar","Revelar","Carta següent"][onaPas];
+}
+function onaNova(){
+  onaCarta = (onaCarta + 1) % ONES.length; onaPas = 0; onaObj = 22 + Math.random()*136;
+  onaEl("ona").querySelector("input").value = 90;
+  onaEl("ona").querySelectorAll(".ext span").forEach((e, i) => e.textContent = ONES[onaCarta][i]);
+  onaPinta();
+}
+onaEl("ona").querySelector("input").oninput = onaPinta;
+onaEl("ona-boto").onclick = () => { if (onaPas === 3) return onaNova(); onaPas++; onaPinta(); };
 const PROVES = ["Anomenar 10 cançons de reggaeton","Fer 5 flexions","Trobar a la galeria del mòvil algo de menjar","Dir 5 paraules que rimin amb x","Mantenir els 30 segons l’equilibri amb els ulls tancats i una cama aixecada","Anomena 8 esports que no facin servir pilota","Dir 10 marques de menjar ràpid","Dir 10 pel·lícules de Disney","Taral·lejar una cançó famosa amb la boca tancada fins que algú l’encerti"];
 let carta = 0, comptaId;
 function posaRellotge(){
@@ -294,6 +330,8 @@ function obre(n){
   $("dau").querySelector("span").hidden = true;
   $("compta").hidden = $("carta").hidden = n !== 7;
   if (n === 7){ carta = 0; novaCarta(); }
+  $("ona").hidden = n !== 8;
+  if (n === 8) onaNova();
   finestra.showModal();
   finestra.scrollTop = 0;
   encaixa();
