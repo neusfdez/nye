@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L'Oca de Cap d'Any</title>
 <meta name="claude:search" content="Un tauler tipus joc de l'oca per a la nit de Cap d'Any, en català. Un camí serpentejant de vuit caselles amb reptes i una casella final de Feliç 2027, sobre paper amb dibuixos de festa. Es toca una casella per obrir-ne el repte.">
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Great+Vibes&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Great+Vibes&family=Jost:wght@800&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--paper:#f1e9dc;--rosa:#f884c4;--rosa-fosc:#c9307e;--tinta:#3b2233;
 --foil:linear-gradient(135deg,#fdfdff 0%,#b9bccb 24%,#f4f5fa 46%,#a7aabc 68%,#eceef5 100%);
@@ -54,6 +54,22 @@ dialog button{font:600 1.05rem var(--text);padding:clamp(7px,1.4vh,12px) 30px;bo
 .dreta p{font-size:clamp(1rem,min(2.2vw,4vh),1.8rem)}
 }
 </style>
+<style>
+dialog.stop{background:#f28494}
+dialog.stop #f-num,dialog.stop #f-art,dialog.stop #f-titol,dialog.stop #f-joc,#stop{display:none}
+dialog.stop .full,dialog.stop .dreta{flex:none;flex-direction:column;width:100%;margin:auto}
+dialog.stop #stop{display:flex;flex-direction:column;align-items:center;gap:6vh}
+#stop h3{margin:0;font:800 min(27vw,24vh)/.86 Jost,"Futura",sans-serif;letter-spacing:-.02em;color:#f3efd8}
+#dau{width:min(60vw,36vh);height:min(60vw,36vh);flex:none;padding:0;border-radius:50%;border:0;background:#f3efd8;display:grid;place-items:center}
+#dau>*{grid-area:1/1}
+#dau svg{width:70%;height:70%}
+#dau span{font:800 min(36vw,22vh)/1 Jost,"Futura",sans-serif;color:#f28494}
+#dau [hidden]{display:none}
+#dau.gira>*{animation:gira .4s ease-out}
+@keyframes gira{40%{transform:scale(1.25)}}
+dialog.stop #tanca{background:none;border-color:#f3efd8;color:#3b2233;box-shadow:none}
+@media (prefers-reduced-motion:reduce){#dau.gira>*{animation:none}}
+</style>
 <dialog id="finestra" aria-labelledby="f-titol">
 <div id="f-num"></div>
 <div class="full">
@@ -61,6 +77,7 @@ dialog button{font:600 1.05rem var(--text);padding:clamp(7px,1.4vh,12px) 30px;bo
 <div class="dreta">
 <h2 id="f-titol"></h2>
 <div id="f-joc"><p id="f-text"></p><button id="f-wrapped" hidden>Jugar al Wrapped</button><div id="f-gran" aria-live="polite"></div><button id="f-boto"></button></div>
+<div id="stop"><h3>JOC<br>STOP</h3><button id="dau" aria-label="Treu una lletra"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#f28494" stroke="#f3efd8" stroke-width="3" stroke-linejoin="round"><path d="M50 6L90 28L50 50L10 28Z"/><path d="M10 28L50 50V96L10 74Z"/><path d="M90 28L50 50V96L90 74Z"/></g><g fill="#f3efd8" font-family="Jost,Futura,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text transform="matrix(.87 .48 -.87 .48 50 28)" y="9">A</text><text transform="matrix(.87 .48 0 1 30 62)" y="9">B</text><text transform="matrix(.87 -.48 0 1 70 62)" y="9">C</text></g></svg><span aria-live="polite" hidden></span></button></div>
 <button id="tanca">Tornar al tauler</button>
 </div>
 </div>
@@ -101,7 +118,7 @@ const reptes = {
  2:{art:"slay",fons:"linear-gradient(160deg,#ff9ccf,#e8468f)",color:"#3b2233",titol:"Dibuix a cegues",text:"Amb els ulls embenats, dibuixa el que et toqui.\nQui primer endevini el dibuix, guanya."},
  3:{art:"crisi",fons:"linear-gradient(#fbf3e4,#f3d9c4)",color:"#a3263f",titol:"Wrapped",text:"Endevina quin artista i quina cançó corresponen al top 1 de cada persona."},
  4:{art:"uno",fons:"linear-gradient(#ffd9ea,#f884c4)",color:"#3b2233",titol:"L'impostor",text:"Tothom rep un xupito: un és diferent (aigua o alcohol).\nBeveu alhora, dissimuleu i voteu qui és l'impostor."},
- 5:{art:"vuit",fons:"radial-gradient(circle at 50% 25%,#6b2a55,#1f0a18)",color:"#ffb3da",clar:1,titol:"Lletra inicial",text:"Traieu una lletra i trieu unes categories.\nEscriviu una paraula per categoria que comenci amb aquesta lletra. Qui acabi primer, diu «Stop!».",tipus:"cartes",boto:"Treu una lletra",llista:[..."ABCDEFGIJLMNOPRSTUV"]},
+ 5:{art:"vuit",fons:"radial-gradient(circle at 50% 25%,#6b2a55,#1f0a18)",color:"#ffb3da",clar:1,titol:"Lletra inicial",text:"Traieu una lletra.\nEscriviu una paraula per categoria que comenci amb aquesta lletra. Qui acabi primer, diu «Stop!».",tipus:"cartes",boto:"Treu una lletra",llista:[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]},
  6:{art:"bola",fons:"radial-gradient(circle at 50% 20%,#5b4a8a,#1b1030)",color:"#ffc4e6",clar:1,titol:"Mímica",text:"Representa una pel·lícula, un videoclip o el que et toqui, sense parlar.\nEl teu equip ho ha d'endevinar."},
  7:{art:"raim",fons:"linear-gradient(#f4fbe4,#cde59a)",color:"#4d6b12",titol:"Repte 30 segons",text:"Tens 30 segons per superar el repte que et toqui.\nSi no ho aconsegueixes, penyora!"},
  8:{art:"copa",fons:"linear-gradient(160deg,#ffe3ef,#d9dbe6)",color:"#b81f6b",titol:"Wavelength",text:"Surt una escala entre dos extrems (per exemple, fred i calent).\nUna persona sap el punt secret i dona una pista. L'equip ha d'endevinar on és."},
@@ -109,6 +126,28 @@ const reptes = {
 };
 
 const finestra = document.getElementById("finestra");
+let ultima;
+document.getElementById("dau").onclick = e => {
+  const b = e.currentTarget, t = b.querySelector("span"), L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if (b.dataset.roda) return;
+  let final;
+  do final = L[Math.random()*26|0]; while (final === ultima);
+  b.dataset.roda = 1; t.hidden = false; t.setAttribute("aria-live", "off");
+  b.querySelector("svg").setAttribute("hidden", "");
+  b.classList.remove("gira");
+  let n = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 28;
+  (function roda(){
+    if (n){
+      t.textContent = L[(L.indexOf(t.textContent) + 1 + (Math.random()*25|0)) % 26];
+      setTimeout(roda, n-- > 8 ? 60 : 60 + (9 - n)*30);
+      return;
+    }
+    t.setAttribute("aria-live", "polite");
+    t.textContent = ultima = final;
+    delete b.dataset.roda;
+    b.classList.add("gira");
+  })();
+};
 const cel = document.getElementById("cel"), ctx = cel.getContext("2d");
 const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let W, H, confeti = [];
@@ -181,13 +220,18 @@ function obre(n){
   $("f-gran").hidden = $("f-boto").hidden = !r.tipus;
   if (r.tipus) joc(r);
   $("f-wrapped").hidden = n !== 3;
+  finestra.classList.toggle("stop", n === 5);
+  $("dau").querySelector("svg").removeAttribute("hidden");
+  $("dau").querySelector("span").hidden = true;
   finestra.showModal();
+  finestra.scrollTop = 0;
   encaixa();
   if (fi && !quiet) festa();
 }
 function encaixa(){
   const f = finestra.querySelector(".full");
   f.style.zoom = 1;
+  if (finestra.classList.contains("stop")) return;
   if (finestra.open) f.style.zoom = Math.min(1, (finestra.clientHeight - 20 - $("f-num").offsetHeight) / f.offsetHeight);
 }
 addEventListener("resize", encaixa);
