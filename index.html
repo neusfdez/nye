@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L'Oca de Cap d'Any</title>
+<title>nye</title>
 <meta name="claude:search" content="Un tauler tipus joc de l'oca per a la nit de Cap d'Any, en català. Un camí serpentejant de vuit caselles amb reptes i una casella final de Feliç 2027, sobre paper amb dibuixos de festa. Es toca una casella per obrir-ne el repte.">
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Great+Vibes&family=Jost:wght@800&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--paper:#f1e9dc;--rosa:#f884c4;--rosa-fosc:#c9307e;--tinta:#3b2233;
+:root{color-scheme:light;--paper:#f1e9dc;--rosa:#f28494;--rosa-fosc:#c9475f;--tinta:#3b2233;
 --foil:linear-gradient(135deg,#fdfdff 0%,#b9bccb 24%,#f4f5fa 46%,#a7aabc 68%,#eceef5 100%);
 --titol:"Great Vibes",cursive;--ma:"Amatic SC","Josefin Sans",sans-serif;--text:"Josefin Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -89,6 +89,9 @@ dialog h2{font-size:min(6.5vw,17vh)}
 dialog p{font-size:clamp(1.1rem,min(2.2vw,4.5vh),2rem)}
 }
 #wrapped{background:#f28494}
+dialog#finestra #f-art{display:none}
+dialog#finestra .full,dialog#finestra .dreta{flex:none;flex-direction:column;align-items:center;width:min(100%,900px);margin:auto}
+dialog#finestra h2{font-size:min(11.5vw,17vh);max-width:100%;overflow-wrap:anywhere}
 </style>
 <dialog id="finestra" aria-labelledby="f-titol">
 <button id="tanca" aria-label="Tornar al tauler"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
@@ -102,13 +105,15 @@ dialog p{font-size:clamp(1.1rem,min(2.2vw,4.5vh),2rem)}
 </div>
 </div>
 <div id="wrapped" hidden>
-<button id="w-tanca">← Tornar al joc 3</button>
+<button id="w-tanca" aria-label="Tornar enrere"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <iframe id="w-marc" title="Wrapped"></iframe>
 </div>
 </dialog>
 <style>
-#wrapped{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;background:#f7f1f5}
+#wrapped{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;background:#f28494}
 #wrapped[hidden]{display:none}
+#wrapped{padding-top:calc(64px + env(safe-area-inset-top,0px))!important}
+dialog #w-tanca{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:48px;height:48px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:#f3efd8}
 #w-marc{flex:1;width:100%;border:0}
 </style>
 <script>
@@ -137,7 +142,7 @@ const reptes = {
  1:{art:"brindis",fons:"linear-gradient(#fff5f8,#ffc4da)",color:"#b81f6b",titol:"Karaoke",text:"D’esquena a la tele, canta la cançó en versió karaoke."},
  2:{art:"slay",fons:"linear-gradient(160deg,#ff9ccf,#e8468f)",color:"#3b2233",titol:"Dibuix",text:"Amb els ulls embenats, dibuixa el que et toqui. Qui primer l’endevini, guanya."},
  3:{art:"crisi",fons:"linear-gradient(#fbf3e4,#f3d9c4)",color:"#a3263f",titol:"Wrapped",text:"Endevina l’artista i la cançó top 1 de cada persona."},
- 4:{art:"uno",fons:"linear-gradient(#ffd9ea,#f884c4)",color:"#3b2233",titol:"Impostor",text:"Un xupito és diferent. Beveu alhora, dissimuleu i voteu qui és l’impostor."},
+ 4:{art:"uno",fons:"linear-gradient(#ffd9ea,#f28494)",color:"#3b2233",titol:"Impostor",text:"Un xupito és diferent. Beveu alhora, dissimuleu i voteu qui és l’impostor."},
  5:{art:"vuit",fons:"radial-gradient(circle at 50% 25%,#6b2a55,#1f0a18)",color:"#ffb3da",clar:1,titol:"Lletra inicial",text:"Traieu una lletra.\nEscriviu una paraula per categoria que comenci amb aquesta lletra. Qui acabi primer, diu «Stop!».",tipus:"cartes",boto:"Treu una lletra",llista:[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]},
  6:{art:"bola",fons:"radial-gradient(circle at 50% 20%,#5b4a8a,#1b1030)",color:"#ffc4e6",clar:1,titol:"Mímica",text:"Representa el que et toqui sense parlar. El teu equip ho ha d’endevinar."},
  7:{art:"raim",fons:"linear-gradient(#f4fbe4,#cde59a)",color:"#4d6b12",titol:"30 segons",text:"Tens 30 segons per superar el repte. Si no, penyora!"},
@@ -306,7 +311,7 @@ mida();
 const estrelles = Array.from({length:45}, () => ({x:Math.random(), y:Math.random(), r:1+Math.random()*3, f:Math.random()*6.3, v:.8+Math.random()*2, c:Math.random()<.5?"#a9adbd":"#e8468f"}));
 
 function festa(){
-  const colors = ["#e8468f","#f884c4","#c9ccd8","#a9adbd","#c9307e"];
+  const colors = ["#e8468f","#f28494","#c9ccd8","#a9adbd","#c9307e"];
   confeti = Array.from({length:220}, () => ({x:Math.random()*W, y:-Math.random()*H, v:2+Math.random()*3, a:Math.random()*6.3, m:4+Math.random()*7, c:colors[Math.random()*5|0]}));
   // el confeti es dibuixa dins del diàleg perquè es vegi per damunt
   finestra.prepend(pluja);
