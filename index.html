@@ -175,7 +175,7 @@ vuit:"data:image/webp;base64,UklGRhLTAABXRUJQVlA4WAoAAAAQAAAASwQASwQAQUxQSJpMAAA
 // Escriu aquí els reptes: dibuix, colors, títol, text i minijoc
 // tipus: "cartes" (frases a l'atzar), "temps" (compte enrere), "campanades"
 const reptes = {
- 1:{art:"brindis",fons:"linear-gradient(#fff5f8,#ffc4da)",color:"#b81f6b",titol:"Blind karaoke",text:"D’esquena a la tele, canta la cançó en versió karaoke."},
+ 1:{art:"brindis",fons:"linear-gradient(#fff5f8,#ffc4da)",color:"#b81f6b",titol:"Finish the lyrics",text:""},
  2:{art:"slay",fons:"linear-gradient(160deg,#ff9ccf,#e8468f)",color:"#3b2233",titol:"Dibuix",text:"Amb els ulls embenats, dibuixa el que et toqui. Qui primer l’endevini, guanya."},
  3:{art:"crisi",fons:"linear-gradient(#fbf3e4,#f3d9c4)",color:"#a3263f",titol:"Wrapped",text:"Endevina l’artista i la cançó top 1 de cada persona."},
  4:{art:"uno",fons:"linear-gradient(#ffd9ea,#f28494)",color:"#3b2233",titol:"Impostor",text:"Un xupito és diferent. Beveu alhora, dissimuleu i voteu qui és l’impostor."},
@@ -189,7 +189,7 @@ const reptes = {
 const finestra = document.getElementById("finestra");
 let ultima;
 // Enganxa entre les cometes l'enllaç de YouTube de cada persona
-const KARAOKE = { "Laia":"https://www.youtube.com/watch?v=TFy0_S6fZm4&t=107s", "Sara":"https://www.youtube.com/watch?v=y8-1ms0ypQs", "Ivette":"", "Júlia":"", "Marta":"", "Mary":"", "Neus":"" };
+const KARAOKE = { "Laia":"https://www.youtube.com/watch?v=TFy0_S6fZm4&t=107s", "Sara":"https://www.youtube.com/watch?v=tKw8Fe6CRQA&t=881s", "Ivette":"https://www.youtube.com/watch?v=tKw8Fe6CRQA&t=761s", "Júlia":"https://www.youtube.com/watch?v=gdgF_5WjmD4&t=89s", "Marta":"https://www.youtube.com/watch?v=TFy0_S6fZm4&t=779s", "Mary":"https://www.youtube.com/watch?v=TFy0_S6fZm4&t=1203s", "Neus":"https://www.youtube.com/watch?v=TFy0_S6fZm4&t=700s" };
 function karPinta(){
   document.getElementById("kar").replaceChildren(...Object.entries(KARAOKE).map(([nom, url]) => {
     const b = document.createElement("button");
