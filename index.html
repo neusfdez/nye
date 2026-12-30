@@ -117,6 +117,14 @@ dialog#finestra h2{font-size:min(11.5vw,17vh);max-width:100%;overflow-wrap:anywh
 #ona-punts{font-weight:800;font-size:1.5rem;min-height:1.8rem}
 #ona-boto{font:800 1.2rem Jost,sans-serif;background:#f3efd8;color:#f28494;border:0;border-radius:40px;padding:14px 30px;box-shadow:none}
 </style>
+<style>
+#kar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;width:min(100%,640px);margin-top:12px}
+#kar[hidden]{display:none}
+#kar button,#kar a{min-height:110px;display:grid;place-items:center;padding:10px;border-radius:20px;border:4px solid #f3efd8;background:none;color:#f3efd8;font:800 1.5rem Jost,sans-serif;text-decoration:none;box-shadow:none}
+#kar .oberta{background:#f3efd8;color:#f28494;font-size:3.5rem;animation:kar .35s ease-out}
+#kar a.oberta{font-size:1.3rem}
+@keyframes kar{from{transform:rotateY(90deg)}}
+</style>
 <dialog id="finestra" aria-labelledby="f-titol">
 <button id="tanca" aria-label="Tornar al tauler"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <div id="f-num"></div>
@@ -128,6 +136,7 @@ dialog#finestra h2{font-size:min(11.5vw,17vh);max-width:100%;overflow-wrap:anywh
 <div id="f-joc"><p id="f-text"></p><button id="f-wrapped" hidden>Jugar al Wrapped</button><div id="f-gran" aria-live="polite"></div><button id="f-boto"></button></div>
 <button id="carta" hidden><span aria-live="polite"><b>?</b><b></b></span></button>
 <div id="ona" hidden><svg viewBox="0 0 200 108" aria-hidden="true"><path d="M5 100A95 95 0 0 1 195 100Z" fill="#f3efd8"/><g id="ona-zona"></g><line id="ona-agulla" x1="100" y1="100" x2="100" y2="12" stroke="#3b2233" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#3b2233"/></svg><div class="ext"><span></span><span></span></div><input type="range" min="0" max="180" value="90" aria-label="Posició de l’agulla"><div id="ona-punts" aria-live="polite"></div><button id="ona-boto"></button></div>
+<div id="kar" hidden></div>
 <div id="stop"><h3>JOC<br>STOP</h3><button id="dau" aria-label="Treu una lletra"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#f28494" stroke="#f3efd8" stroke-width="3" stroke-linejoin="round"><path d="M50 6L90 28L50 50L10 28Z"/><path d="M10 28L50 50V96L10 74Z"/><path d="M90 28L50 50V96L90 74Z"/></g><g fill="#f3efd8" font-family="Jost,Futura,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><text transform="matrix(.87 .48 -.87 .48 50 28)" y="9">A</text><text transform="matrix(.87 .48 0 1 30 62)" y="9">B</text><text transform="matrix(.87 -.48 0 1 70 62)" y="9">C</text></g></svg><span aria-live="polite" hidden></span></button></div>
 </div>
 </div>
@@ -166,7 +175,7 @@ vuit:"data:image/webp;base64,UklGRhLTAABXRUJQVlA4WAoAAAAQAAAASwQASwQAQUxQSJpMAAA
 // Escriu aquí els reptes: dibuix, colors, títol, text i minijoc
 // tipus: "cartes" (frases a l'atzar), "temps" (compte enrere), "campanades"
 const reptes = {
- 1:{art:"brindis",fons:"linear-gradient(#fff5f8,#ffc4da)",color:"#b81f6b",titol:"Karaoke",text:"D’esquena a la tele, canta la cançó en versió karaoke."},
+ 1:{art:"brindis",fons:"linear-gradient(#fff5f8,#ffc4da)",color:"#b81f6b",titol:"Blind karaoke",text:"D’esquena a la tele, canta la cançó en versió karaoke."},
  2:{art:"slay",fons:"linear-gradient(160deg,#ff9ccf,#e8468f)",color:"#3b2233",titol:"Dibuix",text:"Amb els ulls embenats, dibuixa el que et toqui. Qui primer l’endevini, guanya."},
  3:{art:"crisi",fons:"linear-gradient(#fbf3e4,#f3d9c4)",color:"#a3263f",titol:"Wrapped",text:"Endevina l’artista i la cançó top 1 de cada persona."},
  4:{art:"uno",fons:"linear-gradient(#ffd9ea,#f28494)",color:"#3b2233",titol:"Impostor",text:"Un xupito és diferent. Beveu alhora, dissimuleu i voteu qui és l’impostor."},
@@ -179,6 +188,22 @@ const reptes = {
 
 const finestra = document.getElementById("finestra");
 let ultima;
+// Enganxa entre les cometes l'enllaç de YouTube de cada persona
+const KARAOKE = { "Laia":"https://www.youtube.com/watch?v=TFy0_S6fZm4&t=107s", "Sara":"https://www.youtube.com/watch?v=y8-1ms0ypQs", "Ivette":"", "Júlia":"", "Marta":"", "Mary":"", "Neus":"" };
+function karPinta(){
+  document.getElementById("kar").replaceChildren(...Object.entries(KARAOKE).map(([nom, url]) => {
+    const b = document.createElement("button");
+    b.textContent = nom;
+    b.onclick = () => {
+      if (b.classList.contains("oberta")){ b.textContent = nom; b.classList.remove("oberta"); return; }
+      if (!url){ b.textContent = "?"; b.classList.add("oberta"); return; }
+      const a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "oberta"; a.textContent = "▶ " + nom;
+      b.replaceWith(a);
+    };
+    return b;
+  }));
+}
 const ONES = [["Fred","Calent"],["Mala cita","Cita perfecta"],["Infravalorat","Sobrevalorat"],["Per a nens","Per a adults"],["Cutre","Elegant"],["Menjar horrible","Menjar boníssim"],["No fa gens de por","Fa molta por"],["Cançó per plorar","Cançó per perrejar"],["Red flag","Green flag"],["Inútil","Imprescindible"],["Profe fàcil","Profe dur"],["Pla avorrit","Planazo"]];
 let onaCarta = Math.random()*ONES.length|0, onaPas = 0, onaObj = 90;
 const onaEl = id => document.getElementById(id);
@@ -332,6 +357,8 @@ function obre(n){
   if (n === 7){ carta = 0; novaCarta(); }
   $("ona").hidden = n !== 8;
   if (n === 8) onaNova();
+  $("kar").hidden = n !== 1;
+  if (n === 1) karPinta();
   finestra.showModal();
   finestra.scrollTop = 0;
   encaixa();
